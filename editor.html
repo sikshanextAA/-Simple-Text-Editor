@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Text Editor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .toolbar {
+            background-color: #333;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .toolbar button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            background-color: #555;
+            color: white;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .toolbar button:hover {
+            background-color: #777;
+        }
+        #filename-input {
+            padding: 8px;
+            border: 1px solid #666;
+            background-color: #444;
+            color: white;
+            border-radius: 4px;
+        }
+        #editor {
+            flex-grow: 1; /* Take up all remaining space */
+            border: none;
+            padding: 20px;
+            font-size: 1.2em;
+            font-family: 'Courier New', Courier, monospace;
+            line-height: 1.5;
+            resize: none; /* Disable manual resizing */
+            outline: none; /* Remove focus border */
+        }
+        /* Hidden file input */
+        #file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <button id="open-btn">Open File</button>
+        <button id="save-btn">Save As</button>
+        <input type="text" id="filename-input" value="document.txt">
+        <button id="clear-btn">Clear All</button>
+    </div>
+
+    <input type="file" id="file-input" accept=".txt,.md,.html,.css,.js">
+    <textarea id="editor" placeholder="Start typing..."></textarea>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const editor = document.getElementById('editor');
+            const openBtn = document.getElementById('open-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const fileInput = document.getElementById('file-input');
+            const filenameInput = document.getElementById('filename-input');
+
+            // --- Open File ---
+            openBtn.addEventListener('click', () => {
+                fileInput.click(); // Trigger the hidden file input
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    editor.value = event.target.result;
+                    filenameInput.value = file.name; // Update filename
+                };
+                reader.readAsText(file);
+                
+                // Reset file input to allow opening the same file again
+                fileInput.value = '';
+            });
+
+            // --- Save File ---
+            saveBtn.addEventListener('click', () => {
+                const textToSave = editor.value;
+                const filename = filenameInput.value;
+
+                // Create a Blob (Binary Large Object)
+                const blob = new Blob([textToSave], { type: 'text/plain' });
+
+                // Create a temporary link element
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = filename;
+
+                // Programmatically click the link to trigger the download
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+
+            // --- Clear Text ---
+            clearBtn.addEventListener('click', () => {
+                editor.value = '';
+                filenameInput.value = 'document.txt';
+            });
+        });
+    </script>
+
+</body>
+</html>
